@@ -48,7 +48,6 @@ compactFields:
   - 'applist'
   - 'appid'
   - 'apprisk'
-  - 'eventtype=vendor_eventtype'
   - 'user'
   - 'msg'
   - 'url'
