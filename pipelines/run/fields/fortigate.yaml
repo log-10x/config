@@ -2,7 +2,7 @@
 
 # FortiGate key=value logs (sourcetypes fortigate_traffic and fortigate_utm).
 # Verified with the Fortinet FortiGate Add-on for Splunk 1.6.10 and CIM 8.8.0.
-# Fills the CIM Network_Traffic data model.
+# Fills the CIM Network_Traffic, Intrusion_Detection and Malware data models.
 
 tenx: run
 
@@ -48,7 +48,6 @@ compactFields:
   - 'applist'
   - 'appid'
   - 'apprisk'
-  - 'eventtype'
   - 'user'
   - 'msg'
   - 'url'
@@ -72,3 +71,15 @@ compactFields:
   - 'srcmac'
   - 'tranip'
   - 'tranport'
+  - 'attack'
+  - 'attackid'
+  - 'incidentserialno'
+  - 'ref'
+  - 'virus'
+  - 'virusid'
+  - 'dtype'
+  - 'filename'
+  - 'analyticscksum'
+  - 'analyticssubmit'
+  - 'quarskip'
+  - 'agent'
