@@ -42,3 +42,4 @@ compactFields:
   - 'Event.EventData.TargetUser=TargetUser'
   - 'Event.EventData.StartModule=StartModule'
   - 'Event.System.Security.UserID=UserID'
+  - 'Event.System.Channel=Channel'
