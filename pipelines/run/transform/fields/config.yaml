@@ -117,6 +117,10 @@ compactFieldsDecode: null
 # 'compactFieldsTrim' sets whether values lose white space at both ends. The default is false.
 compactFieldsTrim: null
 
+# 'compactFieldsEmptyLineAfter' lists compactFields output names written only from
+#  fields that an empty line follows later in the event's text. The default is none.
+compactFieldsEmptyLineAfter: null
+
 # 'compactFieldsUnsafeChars' is a regular expression for the characters a value
 #  must not hold; an event with such a value is written whole. The default,
 #  '[\x00-\x1f]', matches every control character. Write it in quotes.

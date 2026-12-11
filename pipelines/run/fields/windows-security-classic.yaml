@@ -13,6 +13,9 @@ field:
 
 compactFieldsTrim: true
 
+# The add-on reads process_id only where an empty line follows it.
+compactFieldsEmptyLineAfter: [process_id]
+
 compactFields:
   - 'EventCode'
   - 'ComputerName'

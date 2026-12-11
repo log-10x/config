@@ -212,6 +212,14 @@
       "markdownDescription" : "Whether compactFields values lose white space at both ends\n\n`true` leaves out spaces, tabs and line breaks at both ends of each value, for a destination whose own extraction trims them. A value left empty is not written. (Accepts boolean or string with $= prefix for runtime evaluation) (Default: false)",
       "default" : false
     },
+    "compactFieldsEmptyLineAfter" : {
+      "type" : [
+        "array",
+        "string",
+        "null"
+      ],
+      "markdownDescription" : "The compactFields output names written only from fields an empty line follows\n\nEach name is an output name of `compactFields`. Its value is written only from fields that an empty line follows later in the event's text, for a destination whose extraction pattern ends at an empty line, as the Windows add-on's `process_id` in classic text does."
+    },
     "compactFieldsUnsafeChars" : {
       "type" : [
         "string",
