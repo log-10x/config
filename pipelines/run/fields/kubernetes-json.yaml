@@ -9,6 +9,10 @@ tenx: run
 field:
   readers: [json]
 
+compactFieldsForm: labelled
+compactFieldsMaxRatio: 0.7
+compactFieldsJoin: true
+
 compactFields:
   - 'stream'
   - 'kubernetes.namespace_name'
@@ -16,3 +20,22 @@ compactFields:
   - 'kubernetes.container_name'
   - 'kubernetes.host'
   - 'kubernetes.labels.app.kubernetes.io/name'
+  - 'docker.container_id'
+  - 'kubernetes.container_image'
+  - 'kubernetes.container_image_id'
+  - 'kubernetes.labels.app.kubernetes.io/component'
+  - 'kubernetes.labels.app.kubernetes.io/instance'
+  - 'kubernetes.labels.app.kubernetes.io/managed-by'
+  - 'kubernetes.labels.app.kubernetes.io/version'
+  - 'kubernetes.labels.apps.kubernetes.io/pod-index'
+  - 'kubernetes.labels.component'
+  - 'kubernetes.labels.controller-revision-hash'
+  - 'kubernetes.labels.eks.amazonaws.com/component'
+  - 'kubernetes.labels.helm.sh/chart'
+  - 'kubernetes.labels.k8s-app'
+  - 'kubernetes.labels.opentelemetry.io/name'
+  - 'kubernetes.labels.pod-template-generation'
+  - 'kubernetes.labels.pod-template-hash'
+  - 'kubernetes.labels.statefulset.kubernetes.io/pod-name'
+  - 'kubernetes.pod_id'
+  - 'kubernetes.pod_ip'

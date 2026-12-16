@@ -4,6 +4,9 @@
 # Verified with the Splunk Add-on for Sysmon 5.0.1 and CIM 8.8.0.
 # Fills the CIM Endpoint Processes data model.
 
+# Every non-empty <Data Name='X'> value of EventData is written under the name X, or its code when
+# the codes file has one. An event with a name that cannot be written this way is written whole.
+
 tenx: run
 
 field:
@@ -12,6 +15,14 @@ field:
 
 compactFieldsDecode: false
 compactFieldsTrim: true
+compactFieldsForm: labelled
+compactFieldsMaxRatio: 0.7
+compactFieldsJoin: true
+
+# Each event's timestamp is its UtcTime.
+timestamp:
+  fieldName: UtcTime
+  maxPerObject: 1
 
 compactFields:
   - 'Event.System.EventID=EventCode'
@@ -42,3 +53,44 @@ compactFields:
   - 'Event.EventData.TargetUser=TargetUser'
   - 'Event.EventData.StartModule=StartModule'
   - 'Event.System.Security.UserID=UserID'
+  - 'Event.System.Provider.Name=Name'
+  - 'Event.System.Provider.Guid=Guid'
+  - 'Event.System.Version=Version'
+  - 'Event.System.Level=Level'
+  - 'Event.System.Task=Task'
+  - 'Event.System.Opcode=Opcode'
+  - 'Event.System.Keywords=Keywords'
+  - 'Event.System.TimeCreated.SystemTime=SystemTime'
+  - 'Event.System.EventRecordID=EventRecordID'
+  - 'Event.System.Execution.ProcessID=ProcessID'
+  - 'Event.System.Execution.ThreadID=ThreadID'
+  - 'Event.System.Channel=Channel'
+  - 'Event.EventData.RuleName=RuleName'
+  - 'Event.EventData.UtcTime=UtcTime'
+  - 'Event.EventData.Product=Product'
+  - 'Event.EventData.Company=Company'
+  - 'Event.EventData.FileVersion=FileVersion'
+  - 'Event.EventData.Description=Description'
+  - 'Event.EventData.LogonGuid=LogonGuid'
+  - 'Event.EventData.LogonId=LogonId'
+  - 'Event.EventData.TerminalSessionId=TerminalSessionId'
+  - 'Event.EventData.ParentUser=ParentUser'
+  - 'Event.EventData.TargetFilename=TargetFilename'
+  - 'Event.EventData.CreationUtcTime=CreationUtcTime'
+  - 'Event.EventData.EventType=EventType'
+  - 'Event.EventData.TargetObject=TargetObject'
+  - 'Event.EventData.Details=Details'
+  - 'Event.EventData.Signed=Signed'
+  - 'Event.EventData.Signature=Signature'
+  - 'Event.EventData.SignatureStatus=SignatureStatus'
+  - 'Event.EventData.QueryName=QueryName'
+  - 'Event.EventData.QueryStatus=QueryStatus'
+  - 'Event.EventData.QueryResults=QueryResults'
+  - 'Event.System.Channel=EventChannel'
+  - 'Event.System.EventRecordID=RecordID'
+  - 'Event.System.TimeCreated.SystemTime=TimeCreated'
+  - 'Event.System.Security.UserID=SecurityID'
+  # A name with a digit in it is written only by an entry of its own, as these two are.
+  - 'Event.EventData.SourceIsIpv6=SourceIsIpv6'
+  - 'Event.EventData.DestinationIsIpv6=DestinationIsIpv6'
+  - 'Event.EventData.*'
