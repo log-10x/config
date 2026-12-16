@@ -38,7 +38,10 @@ field:
   # 'readers' lists the readers that find each template's fields, in order:
   #  xml, kv, json, columns or lines. When set, they replace the scan above for
   #  every consumer of the fields. List xml, json and lines before kv and
-  #  columns, which read almost any line. For example: [xml]
+  #  columns, which read almost any line. A 'kv' value that is a JSON object,
+  #  and a JSON object that ends a text after a header, give their fields by
+  #  their JSON paths. A JSON string whose text is a JSON object or pairs gives
+  #  the fields inside it (see compactFieldsInner). For example: [xml]
   readers: null
 
   # 'pairDelimiters' sets the characters that separate pairs for the 'kv' reader,
@@ -88,18 +91,33 @@ field:
 
 # =========================== Compact Field Options ===========================
 
-# 'compactFields' lists the fields encode() writes beside each compact event,
+# 'compactFields' lists the fields encode() writes with each compact event,
 #  as name or name=outputName. Entries that share an output name write their
-#  values under it as one list, in the order of the text. An event whose
+#  values under it as one list, in the order of the text. An entry '*' adds
+#  every other field the readers name, under its own name. An entry that ends
+#  in '.*', such as 'Event.EventData.*', adds every field whose name is that
+#  prefix and one more segment, under that last segment. An event whose
 #  fields the readers cannot be sure of is written whole.
 #  For example: [Event.System.EventID=EventCode]
 compactFields: null
 
-# 'compactFieldsForm' sets how the fields are written: 'object' (the default) or 'text'.
+# 'compactFieldsForm' sets how the fields are written: 'object' (the default) or
+#  'text' in the record, or 'labelled' in the compact text itself. In the labelled
+#  form, a name listed in run/fields/codes/label-codes.tsv is written as its code,
+#  and each template record carries the template in its labelled encoding, with
+#  the timestamp's zone when timestampZone is not UTC. The outputs of
+#  run/modules/output/event write the labelled form; with the Filebeat forwarder,
+#  use 'object' or 'text'.
 compactFieldsForm: null
 
+# 'compactFieldsJoin' sets whether, in the 'labelled' form, coded outputs of
+#  equal value are written as one pair under a joined key, such as C3+AE|4663.
+#  Outputs the labelled template places share a pair only when their values are
+#  the same fixed text of the template. The default is false.
+compactFieldsJoin: null
+
 # 'compactFieldsKey' sets the record key the fields are written under. The default is 'fields'.
-#  An event whose record already has that key is written whole.
+#  An event whose record already has that key is written whole. The 'labelled' form uses no key.
 compactFieldsKey: null
 
 # 'compactFieldsSeparator' sets the text between a name and its value in the 'text' form.
@@ -109,6 +127,20 @@ compactFieldsSeparator: null
 # 'compactFieldsMaxValue' sets the longest value written, in UTF-8 bytes; an
 #  event with a longer one is written whole. The default is 1000.
 compactFieldsMaxValue: null
+
+# 'compactFieldsMaxRatio' sets the largest size of a labelled event, as a share
+#  of its own text's size, for it to be written compact; a larger one is written
+#  whole. Sizes are the UTF-8 bytes of the compact text, line prefix included, and
+#  of the event's own text; the template record is not counted. The default, 0,
+#  writes every event compact that can be. For example: 0.65
+compactFieldsMaxRatio: null
+
+# 'compactFieldsIndexed' sets which labelled templates' events carry '!' after
+#  the template id, for a destination to index their pairs as it stores them:
+#  all (the default); json, the templates with a field read from JSON text; or
+#  none. The Splunk app indexes the pairs of a marked event whose original
+#  sourcetype indexes fields when sent raw, and removes the mark from any other.
+compactFieldsIndexed: null
 
 # 'compactFieldsDecode' sets whether values are decoded (JSON escapes, XML entities),
 #  the default, or written as their text stands in the event.
@@ -121,3 +153,9 @@ compactFieldsTrim: null
 #  must not hold; an event with such a value is written whole. The default,
 #  '[\x00-\x1f]', matches every control character. Write it in quotes.
 compactFieldsUnsafeChars: null
+
+# 'compactFieldsInner' sets whether the 'json' reader gives the fields inside a
+#  string value whose text is a JSON object or key-value pairs, named after the
+#  string, such as 'log.level' or 'msg.user'. The default is true. Set it to false
+#  to keep each string one field, as Splunk's JSON extraction gives it.
+compactFieldsInner: null

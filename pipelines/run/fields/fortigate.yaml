@@ -9,6 +9,9 @@ tenx: run
 field:
   readers: [kv]
 
+compactFieldsForm: labelled
+compactFieldsMaxRatio: 0.7
+
 compactFields:
   - 'date'
   - 'time'
@@ -83,3 +86,4 @@ compactFields:
   - 'analyticssubmit'
   - 'quarskip'
   - 'agent'
+  - '*'
