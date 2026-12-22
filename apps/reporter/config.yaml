@@ -1,25 +1,22 @@
 #
 # 🔟❎  Reporter app main config
 
-# Loads the required modules for a Reporter instance.
-# To learn more see https://doc.log10x.com/apps/reporter
+# Loads the modules of the Reporter. See https://doc.log10x.com/apps/reporter
 
 # ============================ Bootstrap Runtime ==============================
 
-# Initialize the runtime. To learn more see https://doc.log10x.com/run/bootstrap
+# See https://doc.log10x.com/run/bootstrap
 
 tenx: run
 
-# Where the engine validates its licence (/api/v1/agent/whoami) and ships
-# its metrics (/api/v1/write). One endpoint drives BOTH: repointing it for
-# licensing also repoints metrics delivery. Unset or empty, the engine has
-# no address to call: metrics stay local and the licence verifies offline.
+# The address for licence checks and Log10x-hosted metrics. When empty, nothing is
+# sent there and the licence is verified offline.
 backendEndpoint: $=TenXEnv.get("TENX_BACKEND_ENDPOINT", "")
 runtimeName: $=TenXEnv.get("TENX_RUNTIME_NAME", "myReporter")
 
 # =========================== Load App Modules ================================
 
-# Uncomment and edit selected config.yaml files (e.g., run/input/forwarder/fluentbit)
+# Uncomment an entry to load it, and edit the config.yaml in its folder.
 
 include:
 
@@ -28,26 +25,19 @@ include:
   # Load app settings:
   - reporter
 
-  # Load gitops settings for pulling additional assets from Github.
-  # Edit the gitops/config.yaml file with specific config
-  #
-  # For additional info see - https://doc.log10x.com/config/github
+  # Pull configuration files from GitHub, as set in gitops/config.yaml.
+  # See https://doc.log10x.com/config/github
   - gitops
 
 # ---------------------------- Forwarder Input --------------------------------
 
-  # Read events via Fluent Forward protocol (port 24224 or Unix socket).
-  # The reporter runs as a sidecar container receiving events from any forwarder.
-  #
-  # For additional info, see -
-  # https://doc.log10x.com/apps/reporter/run
-  # https://doc.log10x.com/apps/reporter/deploy
-  #
+  # Reads events over the Fluent Forward protocol, on port 24224 or a Unix socket.
+  # See https://doc.log10x.com/apps/reporter/run
   - run/input/forward                            # https://doc.log10x.com/run/input/forward
 
-# --------------------------- Enrich TenXObjects ------------------------------
+# ------------------------------ Enrichments ----------------------------------
 
-  # Uncomment and edit config files to enrich TenXObjects with calculated fields:
+  # Each entry adds fields to events. Edit its config file to change them.
 
   - run/initialize/inputField   # https://doc.log10x.com/run/initialize/#inputfield
   - run/initialize/level        # https://doc.log10x.com/run/initialize/level
@@ -61,9 +51,8 @@ include:
 
 # -------------------------- Select Metric Outputs ----------------------------
 
-  #  Uncomment ONE to publish aggregated TenXSummary instances, or pass it at
-  #  launch (e.g. "@run/output/metric/prometheus/remote-write"). Metrics go to a
-  #  backend you own; the install wizard asks which one and wires it for you.
+  # Uncomment one to publish metrics to your own backend, or add it to the run
+  # command, such as @run/output/metric/prometheus/remote-write
 
   # - run/output/metric/prometheus/scrape        # https://doc.log10x.com/run/output/metric/prometheus/scrape
   # - run/output/metric/prometheus/push-gateway  # https://doc.log10x.com/run/output/metric/prometheus/push-gateway
