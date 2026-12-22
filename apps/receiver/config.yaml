@@ -1,31 +1,25 @@
 #
 # 🔟❎  Receiver app main config
 #
-# Loads the required modules for a Receiver app instance.
-# The receiver filters noisy events and optionally encodes them for volume reduction.
+# Loads the modules of the Receiver. See https://doc.log10x.com/apps/receiver
 #
-# To enable optimization (encode events for volume reduction where the destination supports it), set:
-#   receiverOptimize: true
-# or pass receiverOptimize true on the command line.
-#
-# To learn more see https://doc.log10x.com/apps/receiver
+# To compact every event for a destination that expands them, add
+# `receiverOptimize true` to the run command.
 
 # ============================ Bootstrap Runtime ==============================
 
-# Initialize the runtime. To learn more see https://doc.log10x.com/run/bootstrap
+# See https://doc.log10x.com/run/bootstrap
 
 tenx: run
 
-# Where the engine validates its licence (/api/v1/agent/whoami) and ships
-# its metrics (/api/v1/write). One endpoint drives BOTH: repointing it for
-# licensing also repoints metrics delivery. Unset or empty, the engine has
-# no address to call: metrics stay local and the licence verifies offline.
+# The address for licence checks and Log10x-hosted metrics. When empty, nothing is
+# sent there and the licence is verified offline.
 backendEndpoint: $=TenXEnv.get("TENX_BACKEND_ENDPOINT", "")
 runtimeName: $=TenXEnv.get("TENX_RUNTIME_NAME", "myReceiver")
 
 # =========================== Load App Modules ================================
 
-# Uncomment and edit selected config.yaml files (e.g., run/input/forwarder/fluentbit)
+# Uncomment an entry to load it, and edit the config.yaml in its folder.
 
 include:
 
@@ -34,26 +28,14 @@ include:
   # Load app settings:
   - receiver
 
-  # Load gitops settings for pulling additional assets from Github.
-  # Edit the gitops/config.yaml file with specific config
-  #
-  # For additional info see - https://doc.log10x.com/config/github
+  # Pull configuration files from GitHub, as set in gitops/config.yaml.
+  # See https://doc.log10x.com/config/github
   - gitops
 
 # ---------------------------- Forwarder Input --------------------------------
 
-  # Uncomment and edit to read events from a log forwarder process input:
-  #
-  # NOTE - When deploying via Helm, or using the provided forwarder configuration
-  # files, the activation of the correct forwarder input is handled automatically,
-  # keep all of the below options commented out.
-  #
-  # All forwarder configs support both filtering and optimization modes.
-  # Set rateReceiver.optimize: true in the rate receiver config to enable optimization.
-  #
-  # For additional info, see -
-  # https://doc.log10x.com/apps/receiver/run
-  # https://doc.log10x.com/apps/receiver/deploy
+  # The run command and the Helm charts name the forwarder input, so keep these
+  # commented out. See https://doc.log10x.com/apps/receiver/run
   #
   # - run/input/forwarder/filebeat
   # - run/input/forwarder/fluentbit
@@ -63,9 +45,9 @@ include:
   # - run/input/forwarder/vector
   # - run/input/forwarder/datadogAgent
 
-# --------------------------- Enrich TenXObjects ------------------------------
+# ------------------------------ Enrichments ----------------------------------
 
-  # Uncomment and edit config files to enrich TenXObjects with calculated fields:
+  # Each entry adds fields to events. Edit its config file to change them.
 
   - run/initialize/inputField   # https://doc.log10x.com/run/initialize/#inputfield
   - run/initialize/level        # https://doc.log10x.com/run/initialize/level
@@ -79,21 +61,18 @@ include:
 
 # ---------------------------- Select Receiver ------------------------------
 
-  #  Receive TenXObjects via per-node budget sampling or a field-set mute file:
+  # Caps and actions per service, and the mute file:
 
   - run/receive/rate           # https://doc.log10x.com/run/receive/rate
   - run/receive/compact        # https://doc.log10x.com/run/receive/compact
 
-  #  Watch resource files (e.g. compact lookup CSV) and hot-reload on change.
-  #  Required for GitOps flows where an external puller (e.g. @github) rewrites
-  #  the lookup file in place. See https://doc.log10x.com/run/reload/
+  # Reloads the cap, action and mute files when they change:
   - run/reload                  # https://doc.log10x.com/run/reload
 
 # -------------------------- Select Metric Outputs ----------------------------
 
-  #  Uncomment ONE to publish aggregated TenXSummary instances, or pass it at
-  #  launch (e.g. "@run/output/metric/prometheus/remote-write"). Metrics go to a
-  #  backend you own; the install wizard asks which one and wires it for you.
+  # Uncomment one to publish metrics to your own backend, or add it to the run
+  # command, such as @run/output/metric/prometheus/remote-write
 
   # - run/output/metric/prometheus/scrape        # https://doc.log10x.com/run/output/metric/prometheus/scrape
   # - run/output/metric/prometheus/push-gateway  # https://doc.log10x.com/run/output/metric/prometheus/push-gateway
