@@ -85,6 +85,15 @@ test('no two label codes are equal in any letter case', () => {
   assert.equal(new Set(codes.map((code) => code.toLowerCase())).size, codes.length);
 });
 
+// The engine stops at launch on a listed name that has no code.
+test('every field written as Name=value has a code', () => {
+  const list = /^compactFieldsNamed: (\S+)$/m.exec(readFileSync(join(unitDir, 'config.yaml'), 'utf8'));
+  assert.ok(list, 'compactFieldsNamed is a list');
+  for (const name of list[1].split(',')) {
+    assert.ok(codedNames.has(name), `${name} is in the codes file`);
+  }
+});
+
 // Every run app loads each YAML file under run/transform, so a profile there
 // would apply to every launch.
 test('the field parser folder holds only its default config', () => {
@@ -185,7 +194,8 @@ for (const file of profiles) {
 }
 
 // Each key is written under its section and key, each part cleaned as Splunk cleans an extracted key.
-// A dot followed by a space is part of a key, as in Min. Password Age.
+// A dot followed by a space is part of a key, as in Min. Password Age. Logon Type has one name in every section, so
+// TERM(Logon_Type=3) finds each event that has it.
 test('windows-security-classic.yaml names each key by its section and key', () => {
   const clean = (part) => part.replace(/[^A-Za-z0-9]/g, '_').replace(/^[_0-9]+/, '');
   const doc = read('windows-security-classic.yaml');
@@ -193,6 +203,10 @@ test('windows-security-classic.yaml names each key by its section and key', () =
   for (const entry of doc.compactFields) {
     if (entry.endsWith('.*')) continue;
     const [name, out = name] = entry.split('=');
-    assert.equal(out, name.split(/\.(?! )/).map(clean).join('.'), `${entry} writes ${out}`);
+    const key = name === 'Logon Information.Logon Type' ? 'Logon Type' : name;
+    assert.equal(out, key.split(/\.(?! )/).map(clean).join('.'), `${entry} writes ${out}`);
+  }
+  for (const name of ['Logon Type', 'Logon Information.Logon Type']) {
+    assert.ok(doc.compactFields.includes(`${name}=Logon_Type`), `${name} is written as Logon_Type`);
   }
 });
