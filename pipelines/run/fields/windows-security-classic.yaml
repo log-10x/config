@@ -7,7 +7,8 @@
 # The header keys keep their names. Each line of the message is written under its section and
 # key, each part cleaned as Splunk cleans an extracted key and the parts joined by a dot, so the
 # Account Name under Subject is Subject.Account_Name. The entries follow the order of the text, so
-# a key found under several sections is written in the order the event gives it.
+# a key found under several sections is written in the order the event gives it. Logon Type is
+# written as Logon_Type wherever it stands, so one search finds every logon type.
 
 # An event is written whole when a value it names runs over several lines, such as a list of
 # privileges or accesses, or a User Account Control value followed by its flag lines, and when it
@@ -80,7 +81,7 @@ compactFields:
   - 'Subject.Account Domain=Subject.Account_Domain'
   - 'Subject.Logon ID=Subject.Logon_ID'
   - 'Privileges'
-  - 'Logon Information.Logon Type=Logon_Information.Logon_Type'
+  - 'Logon Information.Logon Type=Logon_Type'
   - 'Logon Information.Restricted Admin Mode=Logon_Information.Restricted_Admin_Mode'
   - 'Logon Information.Virtual Account=Logon_Information.Virtual_Account'
   - 'Logon Information.Elevated Token=Logon_Information.Elevated_Token'
