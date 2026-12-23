@@ -116,6 +116,13 @@ compactFieldsForm: null
 #  the same fixed text of the template. The default is false.
 compactFieldsJoin: null
 
+# 'compactFieldsNamed' lists the coded outputs the 'labelled' form writes as
+#  Name=value, such as EventCode=4663, separated by commas. A Splunk search for
+#  TERM(EventCode=4663) finds them. A value that needs quotes keeps the code. Each
+#  name must be in run/fields/codes/label-codes.tsv. Set '' to write every output
+#  under its code.
+compactFieldsNamed: EventCode,LogonType,Logon_Type,Status,SubStatus,AccessMask,TicketEncryptionType,TicketOptions
+
 # 'compactFieldsKey' sets the record key the fields are written under. The default is 'fields'.
 #  An event whose record already has that key is written whole. The 'labelled' form uses no key.
 compactFieldsKey: null

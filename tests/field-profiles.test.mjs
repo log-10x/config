@@ -85,6 +85,15 @@ test('no two label codes are equal in any letter case', () => {
   assert.equal(new Set(codes.map((code) => code.toLowerCase())).size, codes.length);
 });
 
+// The engine stops at launch on a listed name that has no code.
+test('every field written as Name=value has a code', () => {
+  const list = /^compactFieldsNamed: (\S+)$/m.exec(readFileSync(join(unitDir, 'config.yaml'), 'utf8'));
+  assert.ok(list, 'compactFieldsNamed is a list');
+  for (const name of list[1].split(',')) {
+    assert.ok(codedNames.has(name), `${name} is in the codes file`);
+  }
+});
+
 // Every run app loads each YAML file under run/transform, so a profile there
 // would apply to every launch.
 test('the field parser folder holds only its default config', () => {
