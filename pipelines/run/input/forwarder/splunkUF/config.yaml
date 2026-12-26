@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://schema.log10x.com/pipelines/run/input/forwarder/splunkUF/schema.json
+
+# 🔟❎ 'run' Splunk Universal Forwarder receiver configuration
+#
+# The add-on TA-tenx-pipe starts the engine and passes the settings of its
+# source stanza in the file that `splunkUFSettings` names.
+#
+# To learn more see https://doc.log10x.com/run/input/forwarder/splunkUF/
+
+tenx: run
+
+# =============================== Dependencies ================================
+
+include:
+  - run/input/forwarder/config.yaml
+  - run/modules/input/forwarder/splunkUF

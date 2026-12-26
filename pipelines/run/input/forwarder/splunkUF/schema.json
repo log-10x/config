@@ -1,0 +1,22 @@
+{
+  "type" : "object",
+  "properties" : {
+    "include" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "tenx" : {
+      "type" : "string"
+    },
+    "splunkUFSettings" : {
+      "type" : [
+        "string",
+        "null"
+      ],
+      "markdownDescription" : "File that holds the settings of one source stanza of the add-on\n\nThe add-on writes this file and passes its path when it starts the engine. It holds one `name=value` a line: the log files to read, the stanza, host and index of their events, the spool folder and its limit, and the file that keeps the read positions."
+    }
+  },
+  "additionalProperties" : true
+}
