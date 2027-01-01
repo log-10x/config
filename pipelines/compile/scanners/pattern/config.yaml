@@ -3,7 +3,7 @@
 # 🔟❎ 'compile' pattern quoted strings configuration
 
 # This pattern symbol scanner extracts single and double quoted string values
-# from target files. This pattern is used a default for capturing symbol values
+# from target files. This pattern is used as a default for capturing symbol values
 # from source files for which no ANTLR grammar or built-in scanner is available.
 
 # Set the 10x pipeline to 'compile'
@@ -23,7 +23,7 @@ pattern:
     #  Each matching region will be extracted as symbol value
     lineFilter: null
 
-    # 'matchContext' sets the source context to assign any symbols collected using this this pattern selector. 
+    # 'matchContext' sets the source context to assign any symbols collected using this pattern selector. 
     #  For possible values, see https://doc.log10x.com/run/transform/symbol/#contexts
     matchContext: method_invoke
 

@@ -5,8 +5,7 @@
 # The 'scala' configuration instructs the ANTLR scanner which symbol values (e.g. class/func names, code constants)
 # to extract from Scala source files.
 
-# IMPORTANT: while set to enabled by default, the dedicated scala scanner utilizes 
-# takes precedence over this scanner unless disabled.
+# The dedicated Scala scanner runs first. This scanner applies when that one is disabled.
 # To learn more see https://doc.log10x.com/compile/scanner/scalameta
 
 # Set the 10x pipeline to 'compile'

@@ -27,5 +27,5 @@ githubPush:
     # 'folder' specifies a folder within the target repo to push files, if not specified push to root
     folder: null
 
-    # 'filter' specifies a a regex pattern a file on disk must match to be pushed to the target repo.
+    # 'filter' specifies a regex pattern a file on disk must match to be pushed to the target repo.
     filter: null

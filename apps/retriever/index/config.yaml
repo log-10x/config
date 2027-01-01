@@ -55,9 +55,7 @@ include:
 
 # -------------------------- Select Metric Outputs ----------------------------
 
-  # Publish aggregated TenXSummary instances to metric outputs:
-  #
-  # NOTE - in order to use the public Log10x grafana dashboards, log10x must be enabled
+  # Uncomment one to publish metrics to your own backend:
 
   # - run/output/metric/prometheus/scrape        # https://doc.log10x.com/run/output/metric/prometheus/scrape
   # - run/output/metric/prometheus/push-gateway  # https://doc.log10x.com/run/output/metric/prometheus/push-gateway

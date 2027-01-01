@@ -26,7 +26,7 @@ antlr:
 
   lexerClass: com.log10x.antlr.generated.csharp.CSharpLexer
 
-  # 'charStreamClass' is set to remove language elements introduced later than V6.0 which is the latest release supported by this grammar.
+  # 'charStreamClass' prepares newer C# syntax for the parser.
   #  To learn more see https://github.com/antlr/grammars-v4/tree/master/csharp#readme
   charStreamClass: com.log10x.antlr.parsers.CSharpDowngrader
 
@@ -42,10 +42,10 @@ antlr:
   lineFilters:
     - ^\s*(//.*|/\*.*\*/)$
 
-    # Remove unsupported C# v10 File scoped namespaces
+    # Skip file-scoped namespace lines
     - ^namespace.*;$
 
-    # Remove unsupported C# v9 Target-typed new operator
+    # Skip lines that use the target-typed new operator
    # - "(?<!\\w)new\\s*\\(\\s*\\)\\s*;"
 
     - ".*new\\(.*"
