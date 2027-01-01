@@ -2,9 +2,7 @@
 
 # 🔟❎ 'run' compact receiver configuration
 
-# Per-pattern compaction decision via a declarative cap-file.
-# The forwarder output stream emits encode() for listed patterns and
-# fullText for everyone else (or vice versa via per-pattern opt-out).
+# Chooses which events are stored compact and which keep their full text.
 # To learn more see https://doc.log10x.com/run/receive/compact/
 
 # Set the 10x pipeline to 'run'
@@ -18,29 +16,19 @@ include: run/modules/receive/compact
 
 compactReceiver:
 
-  # 'fieldNames' defines the TenXObject fields joined with underscores to form
-  # each event's lookup key: the pattern field the message initializer writes
-  # (symbolMessageField, message_pattern in the shipped configuration), as the
-  # rate receiver's fieldNames, so MCP-authored entries address the same
-  # pattern the Reporter attributes cost to. To key on the template, list
-  # `templateHash` instead, and quote each hash in the cap file: a hash can
-  # start with `#` or hold a space.
+  # 'fieldNames' names the fields that form each event's key in the file below.
+  #  To use `templateHash`, write each hash in double quotes in the file.
   fieldNames:
     - $=yield TenXEnv.get("symbolMessageField")
 
-  # 'default' is the fallback when no cap-file entry matches the event's
-  # pattern: `true` compacts via encode(), `false` preserves fullText. Under
-  # receiverOptimize (the source switch) unlisted patterns compact whatever
-  # this says, so the cap file is then the list of patterns kept as full
-  # text; without the switch it is the list of patterns compacted. The
-  # cap-file's per-pattern decision overrides this per event.
+  # 'default' decides for events the file does not list: `true` compacts them,
+  #  `false` keeps their full text. With receiverOptimize on, they are compacted.
   default: false
 
   lookup:
 
-    # 'file' specifies the per-pattern cap-file path. Hot-reloaded on in-place
-    #  writes (the gitops pattern); Kubernetes ConfigMap mounts won't reload.
-    #  Comment out to disable the cap-file (every event follows 'default' above).
+    # 'file' lists the events to compact or to keep as full text. Without it,
+    #  every event follows 'default' above.
     # file: $=path("data/sample/compact") + "/compact-cap.csv"
 
     # 'retain' specifies the period before the file is marked as stale.
