@@ -15,10 +15,6 @@ reload:
   # 'pollInterval' defines the interval for checking changes to files
   pollInterval: 10s
 
-  # 'restartPipeline' controls whether a change to a pipeline config file
-  # (.yaml / .js) triggers a full pipeline restart. Resource files (e.g. the
-  # compact receiver's lookup CSV) always hot-reload via FileResourceLookup
-  # regardless of this setting, this flag only affects pipeline-config-file
-  # changes. Default false so routine resource-file edits don't take the
-  # whole pipeline down.
+  # 'restartPipeline' restarts the pipeline when a .yaml or .js file changes.
+  # Lookup files reload either way.
   restartPipeline: false

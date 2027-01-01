@@ -11,26 +11,20 @@ tenx: run
 
 include: run/modules/initialize/httpCode
 
-# =============================== GeoIP Options ===============================
+# ============================= HTTP Code Options =============================
 
 httpCode:
 
   # 'field' specifies the name of the field in which to assign an extracted HTTP status code, if found
   field: http_code
 
-  # 'precludersBefore' specifies an array of characters or patterns that, when appearing immediately before a candidate HTTP status code in tokenized logs, indicate it is not a valid HTTP code.
-  #  Used to preclude false positives like negative numbers ('-200'), floats ('.200'), or variables ('_200').
-  #  Entries are single characters or short strings for O(1) lookup efficiency in the heuristic.
+  # 'precludersBefore' lists characters that rule out a number right after them, as in '-200' or '.200'.
   precludersBefore: ['+', '$', '#', '@', '(', '[', '~', '-', '.', ':']
 
-  # 'precludersAfter' specifies an array of characters or patterns that, when appearing immediately after a candidate HTTP status code in tokenized logs, indicate it is not a valid HTTP code.
-  #  Used to preclude false positives like percentages ('200%'), floats ('200.'), or expressions ('200+').
-  #  Entries are single characters or short strings for O(1) lookup efficiency in the heuristic.
+  # 'precludersAfter' lists characters that rule out a number right before them, as in '200%' or '200+'.
   precludersAfter: ['%', ')', ']', '=', '!', '?', '+', '-', '.']
 
-  # 'keywords' specifies an array of keywords indicating HTTP-related context in log events.
-  #  Used to filter logs likely containing HTTP status codes, reducing false positives.
-  #  Keywords cover HTTP methods, common log fields, and format-specific terms from sources like Apache, Nginx, HAProxy, Squid, IIS, Spring Boot.
+  # 'keywords' lists words that mark a log line as HTTP related.
   keywords:
     - HTTP/             # Indicates HTTP protocol version in request lines (e.g., "GET / HTTP/1.1").
     - GET               # HTTP method for retrieving resources.
@@ -86,24 +80,8 @@ httpCode:
     - W3SVC             # IIS log prefix (e.g., "W3SVC1").
     - DispatcherServlet # Spring Boot servlet class for HTTP handling.
 
-  # 'strictKeywords' is a short, high-signal subset of keywords used as a
-  #  structural guard during template initialization. After a candidate HTTP
-  #  status variable token is found in the template via 'validValues', the
-  #  initializer requires at least one of these strict markers to appear
-  #  within a small token window (±5) around the candidate before the
-  #  httpToken position is bound.
-  #
-  #  Without this check, any numeric variable that happens to hold a value
-  #  in 100..599 on the first observed event gets wrongly bound as the HTTP
-  #  code position, e.g. a kafka config limit `max.request.size = 200`, a
-  #  JVM `-Dclk.tck=100`, or any framework metric that emits counts in the
-  #  low hundreds. Subsequent events at the same variable position then
-  #  carry arbitrary non-HTTP values (1, 2, 2000, ...) that get emitted as
-  #  http_code garbage.
-  #
-  #  Entries here should be ONLY tokens that unambiguously mark an HTTP
-  #  exchange. The loose list in 'keywords' above (which includes terms
-  #  like `error`, `path`, `url`) is too broad for adjacency gating.
+  # 'strictKeywords' lists words that always appear with a status code. A number counts
+  #  as a status code when one of them is within five tokens of it.
   strictKeywords:
     - HTTP/             # HTTP protocol version marker in request lines (e.g., "HTTP/1.1 200 OK").
     - status            # JSON/KV key for HTTP status (e.g., "status":200, status=500).

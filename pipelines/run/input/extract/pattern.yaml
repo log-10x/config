@@ -34,7 +34,7 @@ extractor:
    
     #  The example pattern below uses capture groups to parse a syslog event's 'message' field,
     #  and drop 'password' values. 
-    #  For an explanation, see: https://chat.openai.com/share/003ead39-421c-489a-a52f-ee8846028887
+    #  It reads 'message' after a level word such as 'error:', and the 'password' and 'username' values where the event has them.
     pattern: "/(error|info|debug): (?<message>.+?)(\\s+password=(?<password>\\S+))?(\\s+username=(?<username>\\S+))?$?"
        
     # 'actions' specifies the actions taken by this extractor on a matching capture group. 
