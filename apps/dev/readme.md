@@ -1,6 +1,5 @@
-## 1️⃣0️⃣❎ Dev config
+# Dev config
 
-This is the dev configuration for the Dev app.
+Settings for the Dev app, which runs log files through the engine on the local machine.
 
-To learn more see the [Dev](https://doc.log10x.com/apps/dev "Test and validate log, symbol library and config files locally") app documentation
-
+[Documentation](https://doc.log10x.com/install/docker/)

@@ -1,6 +1,5 @@
-## 1️⃣0️⃣❎ Compiler config
+# Compiler config
 
-This is the compiler configuration for the Compiler app.
+Settings for the Compiler, which builds symbol libraries from source code and binaries.
 
-To learn more see the [Compiler](https://doc.log10x.com/apps/compiler "Generate symbol libraries to enable structured event processing at runtime") app documentation
-
+[Documentation](https://doc.log10x.com/compile/)

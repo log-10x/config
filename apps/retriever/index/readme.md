@@ -1,6 +1,5 @@
-## 1️⃣0️⃣❎ Retriever config
+# Retriever index config
 
-This is the index Config configuration for the Retriever app.
+Settings for the Retriever's index pipeline.
 
-To learn more see the [Retriever](https://doc.log10x.com/apps/retriever "Stream events from object storage to log analyzers and metrics on-demand") app documentation
-
+[Documentation](https://doc.log10x.com/apps/retriever/)

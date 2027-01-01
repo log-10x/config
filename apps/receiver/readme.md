@@ -1,6 +1,5 @@
-## 1️⃣0️⃣❎ Receiver config
+# Receiver config
 
-This is the receiver configuration for the Receiver app.
+Settings for the Receiver, which runs beside a log forwarder and caps the volume of each log pattern.
 
-To learn more see the [Receiver](https://doc.log10x.com/apps/receiver "Receive log/trace events from a coupled forwarder; in read-only mode emit metrics only, in read-write mode also receive and optionally compact events before they ship to output") app documentation
-
+[Documentation](https://doc.log10x.com/apps/receiver/)

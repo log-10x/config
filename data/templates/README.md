@@ -1,3 +1,3 @@
-# 10x 'run' pipeline default templates folder
-#
-# Templates will be generated and read from here by 'run'.
+# Templates
+
+The run pipeline writes and reads event templates here.
