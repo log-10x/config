@@ -6,14 +6,16 @@ Fork this repository, edit the app you run, and point the engine at your fork.
 
 ## Get started
 
-1. [Install the engine](https://doc.log10x.com/install/).
+1. [Install the engine](https://doc.log10x.com/install/#engine) so that the `tenx` command is on the path.
 2. [Fork this repository](https://github.com/log-10x/config/fork) and clone the fork.
-3. In the clone, run the sample log through the `dev` app. It prints event and byte counts for each log pattern.
+3. From the clone, run the `dev` app on the sample log. It prints counts per log pattern.
 
    ```bash
    export TENX_CONFIG="$PWD"
    tenx @apps/dev inputFilePath "$PWD/data/sample/otel-sample.log"
    ```
+
+   For a container, see [Docker](https://doc.log10x.com/install/docker/).
 
 4. Open the `config.yaml` of the app you want from the table below, and uncomment the inputs and outputs you need.
 5. Set the options of each one in its folder under `pipelines/`.
@@ -32,7 +34,7 @@ To have running engines pull changes from your fork, see [GitHub configuration](
 
 ## Pipeline settings
 
-Each folder holds a `config.yaml` with the default settings, and most have a `schema.json` that validates it.
+Each folder, or each module folder inside it, holds a `config.yaml` with the default settings. Most also have a `schema.json` that validates it.
 
 ### Run pipeline
 
