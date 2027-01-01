@@ -54,7 +54,7 @@ fluentbit:
     #  Env var: TENX_FLUENTBIT_OUTPUT_PORT
     port: $=TenXEnv.get("TENX_FLUENTBIT_OUTPUT_PORT", 24225)
 
-    # 'path' switches the output to a Unix domain socket of TCP.
+    # 'path' switches the output to a Unix domain socket instead of TCP.
     #  When set, takes precedence over 'host'/'port'. Empty means TCP.
     #  Env var: TENX_FLUENTBIT_OUTPUT_PATH
     path: $=TenXEnv.get("TENX_FLUENTBIT_OUTPUT_PATH", "")

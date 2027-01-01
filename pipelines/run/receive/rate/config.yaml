@@ -2,11 +2,8 @@
 
 # 🔟❎ 'run' rate regulator configuration
 
-# The rate regulator holds each log pattern in a container to a cap per window, and
-# each container to an optional total per window, counted in bytes or in events.
-# Lines over a cap or a total take the container's action; error-class levels keep
-# a fixed count of lines per pattern per window. An optional mute file overrides the
-# regulator for explicitly declared patterns.
+# Sets a budget for each service's logs. Lines above it take the service's action,
+# and error lines keep a guaranteed count.
 # To learn more see https://doc.log10x.com/run/receive/rate/
 
 # Set the 10x pipeline to 'run'
@@ -20,98 +17,50 @@ include: run/modules/receive/rate
 
 rateReceiver:
 
-  # 'fieldNames' identifies the log PATTERN (the numerator bucket): the field the
-  #  message initializer writes, named by symbolMessageField (message_pattern). The container is configured
-  #  separately via 'containerField' below -- it is the denominator and is keyed
-  #  on its own, so a pattern's share is measured per container.
+  # 'fieldNames' names the field that identifies a log pattern.
   fieldNames:
     - $=yield TenXEnv.get("symbolMessageField")
 
-  # 'containerField' names the field whose value scopes the share denominator
-  #  (the per-container total). Defaults to the k8s container name, which is
-  #  stable across pod replicas (never the pod). When the field is absent on an
-  #  event (non-k8s input), the regulator falls back to a single node-wide bucket.
+  # 'containerField' names the field that holds the service name, the k8s container
+  #  name by default. Events without it share one budget per node.
   containerField: $=yield TenXEnv.get("k8sContainerNameField")
 
-  # 'resetIntervalMs' is the window over which recent share is measured.
-  #  Windows start at each multiple of the interval since the Unix epoch, so
-  #  every node's windows line up with the clock, the same windows for all
-  #  patterns and services. The first window after a start is partial, and a
-  #  policy file reload does not start a new window.
+  # 'resetIntervalMs' is the length of the budget window. Windows start on the
+  #  clock, so all nodes share them.
   resetIntervalMs: $=parseDuration("4m")
 
-  # 'unit' is what the caps, the totals and the share guard count: 'bytes' (each
-  #  event counts the UTF-8 size of the whole record the forwarder sends, not only
-  #  the message) or 'events' (each line counts 1). Write the cap
-  #  and total files in the same unit. Any other value stops the launch.
+  # 'unit' is what caps and totals count: 'bytes' or 'events'.
   unit: bytes
 
-  # 'absoluteCap' is the fleet-wide cap: the budget, in 'unit', for a single
-  #  pattern per container within the current window. Past it, lines take the
-  #  container's action, except the 'baselineCount' sample and, for the levels
-  #  in 'keepCounts', that many lines per pattern per window.
-  #
-  #  Default 0 = disabled. Three customer configurations are first-class:
-  #    - Per-container only: leave 'absoluteCap' unset, set 'capLookup.file' below.
-  #      Listed containers get the file's cap; unlisted containers are
-  #      unregulated by the absolute cap. Most selective.
-  #    - Fleet-wide only: set 'absoluteCap' to a positive integer (e.g., 10485760
-  #      for 10 MB). Applies to every container the regulator sees.
-  #    - Both: per-container entries in 'capLookup.file' override the fleet-wide
-  #      cap; unlisted containers fall back to the fleet-wide cap (safety floor).
+  # 'absoluteCap' is the cap for services with no row in the cap file: the most one
+  #  pattern passes in a window, in 'unit'. Unset or 0 means no cap.
   # absoluteCap: 10485760   # 10 MB
 
-  # 'minSharePercent' is an optional guard for legitimately high-volume
-  #  containers. If a pattern is over its cap BUT below this share of its
-  #  container's volume, it is left alone. 0 turns the guard off, so a cap holds
-  #  every pattern it is set for.
+  # 'minSharePercent' keeps a pattern above its cap while it is below this share of
+  #  its container's volume. 0 turns this off.
   minSharePercent: 0
 
-  # 'defaultAction' is the action the held lines of a container with neither its
-  #  own row nor a '*' row in 'actionLookupFile' take: 'pass', 'offload',
-  #  'tier_down', 'compact', 'sample' or 'drop'. 'pass' leaves them in place, so
-  #  only the containers the file covers act on theirs. A value outside the six
-  #  logs a warning at load and 'pass' applies. Read by the regulators that
-  #  consult 'actionLookupFile'.
+  # 'defaultAction' is the action of services with no row in the action file:
+  #  'pass', 'offload', 'tier_down', 'compact', 'sample' or 'drop'.
   defaultAction: pass
 
-  # 'keepCounts' is the number of lines per pattern per window a level passes once
-  #  the pattern is over its cap or its service over its total, also under a mute
-  #  entry, in place of its 'severityFloors' draw. ERROR, CRITICAL and FATAL keep
-  #  a count of 50 even when removed here; -1 gives a level its floor instead. In
-  #  a service with a total, the lines count toward it and 'keepMaxOverTotal'
-  #  bounds them past it.
+  # 'keepCounts' is the number of lines each pattern of a level keeps per window
+  #  above the cap or the total, and under a mute.
   keepCounts:
     - ERROR=50
     - CRITICAL=50    # the level enrichment maps fatal/critical -> CRITICAL
     - FATAL=50       # kept for forwarders whose level vocabulary emits FATAL
 
-  # 'keepCountSlices' is how many equal slices of the window release each
-  #  pattern's 'keepCounts' lines. The allowance accumulates: by the end of
-  #  slice i of S the pattern may have passed the count x i / S, rounded down,
-  #  so with ERROR=50 and the 4-minute window, 4 slices pass 12, 13, 12 and 13
-  #  lines of a sustained storm in its four minutes. Lines a slice leaves unused
-  #  carry to the next, so a burst late in the window passes more than one
-  #  early in it, never more than the count, and lines under a mute entry share
-  #  the same count. 1 passes the whole count at the window start; below 1 or
-  #  not a number acts as 1, and a fraction is rounded down. Read by the
-  #  regulators that consult 'capLookup.file'.
+  # 'keepCountSlices' releases the 'keepCounts' lines through the window in this
+  #  many equal parts. 1 releases them all at the start.
   keepCountSlices: 4
 
-  # 'totalSlices' is how many equal slices of the window release each service's
-  #  total ('totalLookup.file'). By the end of slice i of S the service may have
-  #  passed its total x i / S, and what a slice leaves unused carries to the
-  #  next, so a sudden burst passes about one slice's share at a time instead
-  #  of the whole total at the start of the window. A line held back only by
-  #  its slice's share takes the action and counts toward neither
-  #  'baselineMaxOverTotal' nor 'keepMaxOverTotal'. 1 releases the whole total
-  #  at the window start; below 1 or not a number acts as 1, and a fraction is
-  #  rounded down. Read by the regulators that consult 'capLookup.file'.
+  # 'totalSlices' releases each service's total through the window in this many
+  #  equal parts. 1 releases it all at the start.
   totalSlices: 6
 
-  # 'severityFloors' is the fraction of each level kept at random once a pattern is
-  #  over its cap, for levels not in 'keepCounts'. 0 keeps none, so the cap holds.
-  #  Floor-map keys must match the level vocabulary emitted by the level enrichment.
+  # 'severityFloors' is the share of each level kept at random above the cap, for
+  #  levels not in 'keepCounts'. Keep this list in the config.
   severityFloors:
     - TRACE=0
     - DEBUG=0
@@ -125,58 +74,35 @@ rateReceiver:
   #  'severityFloors'.
   minRetentionThreshold: 0
 
-  # 'warmupMs' is an optional per-instance grace period before the regulator starts
-  #  capping a newly-seen container. Scope is per regulator instance, so a regulator
-  #  restart restarts the window. 0 caps a container from its first line. See
-  #  https://doc.log10x.com/run/receive/rate/#warmup for the operator guide.
+  # 'warmupMs' leaves a service without a limit for this long after the engine
+  #  first sees its events. It starts again when the engine restarts.
   warmupMs: 0
 
-  # 'baselineCount' is the number of events of each pattern kept per window
-  #  regardless of the cap and the share, so even a heavily-capped pattern leaves
-  #  a forensic sample. In a service with a total, the sample counts toward it.
+  # 'baselineCount' is the number of sample lines each pattern keeps per window.
   baselineCount: 5
 
   # 'baselineMaxOverTotal' is the most sample lines a service passes per window
-  #  once it has passed its total; the rest take the regular path (the keep
-  #  count, then the service's action). It bounds a service that prints many new
-  #  patterns in one window. Counted in lines whatever 'unit' is. 0 removes the
-  #  bound, so every sample line passes.
+  #  above its total. 0 removes the limit.
   baselineMaxOverTotal: 50
 
   # 'keepMaxOverTotal' is the most 'keepCounts' lines a service passes per window
-  #  once it has passed its total; the rest take the service's action. Within the
-  #  total they pass like any line. It bounds a service that prints many new
-  #  error patterns in one window. Counted in lines whatever 'unit' is. 0 removes
-  #  the bound, so every keep-count line passes.
+  #  above its total. 0 removes the limit.
   keepMaxOverTotal: 500
 
-  # 'ingestionCostPerGB' is used only to render savings metrics in dollars; it does
-  #  not affect the keep/drop decision (the decision is share-based).
+  # 'ingestionCostPerGB' is the contract's price per GB, used to show savings in
+  #  dollars.
   ingestionCostPerGB: 1.5
 
   # ---------------------------- Mute File Options ----------------------------
 
-  # Optional declarative mute file keyed by the joined 'fieldNames'. The mute file
-  # composes with the regulator: a listed, active pattern is decided by its file
-  # entry (the human declaration wins), and everything else is handled by the
-  # regulator.
-  #
-  # File format (CSV; header row + one comma-separated entry per row):
+  # Optional file of patterns that follow their own row in place of the cap:
   #   fieldSet,value
-  #   <fieldSetKey>,<sampleRate>:<untilEpochSec>[:<reason>]
+  #   <pattern>,<share to keep>:<untilEpochSec>[:<reason>]
   #
-  # sampleRate 1.0 = never sampled; <1.0 = retain at that rate. Entries self-heal
-  # past 'untilEpochSec'. The 'keepCounts' levels still pass their count per
-  # pattern per window, so a 0.0 mute never silences ERROR/CRITICAL/FATAL, and in
-  # a capped container the lines a mute passes count toward the service's total.
-  #
-  # Periodically pulling the mute file to keep it fresh is done via the gitops
-  # configuration -- see https://doc.log10x.com/config/github/#config
+  # To deliver it from GitHub see https://doc.log10x.com/config/github/#config
   lookup:
 
-    # 'file' specifies the mute file path. Hot-reloaded on in-place writes (the
-    #  gitops pattern); Kubernetes ConfigMap mounts won't reload. Comment out to
-    #  run the regulator alone (the default).
+    # 'file' is the path of the mute file.
     # file: $=path("data/sample/mutes") + "/mutes.csv"
 
     # 'retain' specifies the period before the file is marked as stale.
@@ -184,43 +110,19 @@ rateReceiver:
 
   # ---------------------------- Cap File Options -----------------------------
 
-  # Optional declarative per-container cap file keyed by the value of
-  # 'containerField' (the k8s container name by default). Each entry assigns a
-  # cap, in 'unit', to a specific container; the file wins per-event over
-  # 'absoluteCap' above. A row keyed '*' applies to every container without a
-  # row of its own. Unlisted containers with no '*' row fall back to
-  # 'absoluteCap' (or to no cap, when 'absoluteCap' is unset/0). A row of 0
-  # exempts its container; a '*' row of 0 exempts every container without a row
-  # of its own, so 'absoluteCap' then applies to none of them.
-  #
-  # File format (CSV; header row + one comma-separated entry per row):
+  # Optional file with a cap for each service, in 'unit'. '*' covers every service
+  # without a row, and 0 exempts a service:
   #   container,cap
   #   <container>,<cap>[:<untilEpochSec>][:<reason>]
   #   *,<cap>[:<untilEpochSec>][:<reason>]
   #
-  # Written by the Log10x MCP: its budget run (log10x_setup_recurring) writes the
-  # file to the policy ConfigMap or commits it to the policy branch. A
-  # log10x_configure_engine call derives caps from a target percent or a monthly
-  # dollar budget and delivers them as its 'delivery' says: a PR against the
-  # gitops repo, a write to the policy ConfigMap, or no write (stdout_only).
+  # The Log10x MCP writes it, with log10x_setup_recurring or log10x_configure_engine.
   capLookup:
 
-    # 'file' specifies the per-container cap file path. Hot-reloaded on in-place
-    #  writes (the gitops pattern) and when the file is replaced via ATOMIC_MOVE
-    #  (the Kubernetes ConfigMap pull driver, whose copy is at
-    #  ${java.io.tmpdir}/tenx/kubernetes/<namespace>/<configMap>/caps.csv).
-    #
-    # CAP_LOOKUP_FILE sets the path. Unset, no cap table loads and every container
-    # falls back to 'absoluteCap', so a Receiver launches before its policy files
-    # arrive.
-    #
-    # With GH_ENABLED=true (the policy lane in pipelines/gitops/config.yaml), the
-    # default is the pulled copy of the policy repo's log10x/policy/caps.csv, in
-    # the lane's mirror folder: ${GH_DEST:-${java.io.tmpdir}/tenx/github}. The
-    # policy folder must then hold caps.csv when the engine starts. GH_ENABLED is
-    # read as the lane reads it: true, True or TRUE turn it on (any other value
-    # but false/False/FALSE stops the launch). It wins over the ConfigMap path
-    # for all four policy files: enable one lane, not both.
+    # 'file' is the path of the cap file, set with CAP_LOOKUP_FILE. With
+    #  GH_ENABLED=true it defaults to the copy of log10x/policy/caps.csv that
+    #  pipelines/gitops/config.yaml pulls. That folder must hold caps.csv when the
+    #  engine starts. Enable the GitHub lane or the ConfigMap lane, one of the two.
     file: '$=TenXEnv.get("CAP_LOOKUP_FILE", (TenXEnv.get("GH_ENABLED", "false") == "true" || TenXEnv.get("GH_ENABLED", "false") == "True" || TenXEnv.get("GH_ENABLED", "false") == "TRUE") ? TenXEnv.get("GH_DEST", TenXEnv.get("java.io.tmpdir", "/tmp") + "/tenx/github") + "/log10x/policy/caps.csv" : TenXEnv.get("CAP_LOOKUP_FILE"))'
 
     # 'retain' specifies the period before the file is marked as stale.
@@ -228,87 +130,31 @@ rateReceiver:
 
   # =========================== Config-Version Stamp ============================
   #
-  # 'configGeneration.file' points at the config-generation.csv the MCP control
-  # plane (log10x_configure_engine) writes as a SIBLING of the cap file in the
-  # cap ConfigMap. The receiver reads its `generation` value (a hash of the cap
-  # policy) and stamps it on every event as `tenx_config_version`. The
-  # `config_generation` aggregator publishes it as one series per generation
-  # (`config_generation_summaryBytes_total{tenx_config_version=...}`); the per-pattern
-  # counters do not carry it, so a policy write does not restart their series.
-  # The running engine advertises which config generation it loaded and the MCP
-  # can verify the policy it wrote is live (the config-generation closed loop).
-  # Hot-reloaded like the cap file.
-  #
-  # OPT-IN, decoupled from caps: unset by default, so the stamp is emitted ONLY
-  # when this points at a file. A receiver running the regulator WITHOUT the MCP
-  # closed loop (GitOps-managed caps) leaves it unset and never loads the file --
-  # no dependency, no init failure on a missing file. Set CONFIG_GENERATION_FILE
-  # (or this) to the sibling of caps.csv, e.g.:
-  #   ${java.io.tmpdir}/tenx/kubernetes/<namespace>/<configMap>/config-generation.csv
-  # With GH_ENABLED=true the default is the GitHub policy lane's pulled copy of
-  # log10x/policy/config-generation.csv.
+  # Optional file that holds the version of the policy. The engine labels one metric
+  # with it, so the MCP can confirm a change is live. Set CONFIG_GENERATION_FILE to
+  # the config-generation.csv beside the cap file.
   configGeneration:
     file: '$=TenXEnv.get("CONFIG_GENERATION_FILE", (TenXEnv.get("GH_ENABLED", "false") == "true" || TenXEnv.get("GH_ENABLED", "false") == "True" || TenXEnv.get("GH_ENABLED", "false") == "TRUE") ? TenXEnv.get("GH_DEST", TenXEnv.get("java.io.tmpdir", "/tmp") + "/tenx/github") + "/log10x/policy/config-generation.csv" : "")'
 
   # --------------------------- Action File Options ---------------------------
 
-  # Optional declarative per-SERVICE action file, keyed by the value of
-  # 'containerField' (the k8s container name = the service). Each entry assigns
-  # the disposition of that service's held lines: 'pass' (default), 'offload'
-  # (to customer S3), 'tier_down' (SIEM cheap tier), 'compact' (lossless
-  # encode), 'sample', or 'drop'. The cap and the total decide which lines are
-  # held; the action only decides what happens to them. A row keyed '*' applies
-  # to every service without a row of its own; a service with neither takes
-  # 'defaultAction' above ('pass' unless set), and a cap file with no actions
-  # file loads an empty table.
-  #
-  # File format (CSV; header row + one comma-separated entry per row):
+  # File with the action of each service for lines above its budget: 'pass',
+  # 'offload', 'tier_down', 'compact', 'sample' or 'drop'. '*' covers every service
+  # without a row:
   #   container,action
   #   <container>,<action>[:<untilEpochSec>][:<reason>]
   #   *,<action>[:<untilEpochSec>][:<reason>]
   #
-  # Written by the Log10x MCP beside the cap file, the same way (see 'capLookup').
-  # 'actionLookupFile' is the per-service action file path. Declared as a FLAT
-  #  key (like 'fieldNames' / 'minSharePercent'): the schema generator nests a
-  #  group only when two or more options share its prefix, and this option is
-  #  the only one under 'actionLookup'. Always set (default below, sibling to the
-  #  cap file) so the cap-variant regulator can read it: the pulled copy of
-  #  log10x/policy/actions.csv with GH_ENABLED=true, else the ConfigMap path.
-  #  ACTION_LOOKUP_FILE overrides for non-k8s / fixed-path deployments.
+  # Path of the per-service action file. ACTION_LOOKUP_FILE sets another.
   actionLookupFile: '$=TenXEnv.get("ACTION_LOOKUP_FILE", (TenXEnv.get("GH_ENABLED", "false") == "true" || TenXEnv.get("GH_ENABLED", "false") == "True" || TenXEnv.get("GH_ENABLED", "false") == "TRUE") ? TenXEnv.get("GH_DEST", TenXEnv.get("java.io.tmpdir", "/tmp") + "/tenx/github") + "/log10x/policy/actions.csv" : TenXEnv.get("java.io.tmpdir", "/tmp") + "/tenx/kubernetes/" + TenXEnv.get("K8S_NAMESPACE", "demo") + "/" + TenXEnv.get("K8S_CONFIGMAP", "log10x-action-intent") + "/actions.csv")'
 
   # ---------------------------- Total File Options ---------------------------
 
-  # Optional declarative per-SERVICE total file, keyed by the value of
-  # 'containerField'. Each entry bounds what the service passes per window on
-  # this node, in 'unit'. When the service's caps alone let more than its total
-  # through in the previous window, every pattern's cap scales by total / that
-  # amount for the whole window, or by what they let through so far this window
-  # once that is larger, so its largest patterns are held first. The scale
-  # follows the previous window, so the window after a storm is scaled by the
-  # storm for its whole length and recovers the window after. The first window
-  # after a quiet one fills its total in arrival order before the scale applies.
-  # A service whose first lines of this window and of the last window it sent in
-  # are two window lengths or more apart scales by total / its units so far this
-  # window instead. Once the lines it passed reach the total, every further line
-  # takes the service's action. The 'baselineCount' sample counts toward the
-  # total like any line, and once the total is spent the service passes at most
-  # 'baselineMaxOverTotal' more sample lines in the window. The 'keepCounts'
-  # lines count toward the total the same way, and once it is spent the service
-  # passes at most 'keepMaxOverTotal' more of them in the window. The lines a
-  # mute entry passes still pass and count toward the total, so a muted pattern
-  # can exceed it by that much. Read by the cap-file regulators, for containers
-  # with a cap. A row keyed '*' applies to every service without a row of its
-  # own; a row of 0 exempts its service, and a '*' row of 0 gives every unlisted
-  # service no total. A missing file loads as an empty table.
-  #
-  # File format (CSV; header row + one comma-separated entry per row):
+  # File with the most each service passes per window on one node, in 'unit'. '*'
+  # covers every service without a row, and 0 exempts a service:
   #   container,total
   #   <container>,<total>[:<untilEpochSec>][:<reason>]
   #   *,<total>[:<untilEpochSec>][:<reason>]
   #
-  # 'totalLookupFile' is the per-service total file path, a FLAT key like
-  #  'actionLookupFile', defaulting to the sibling of the cap file: the pulled
-  #  copy of log10x/policy/totals.csv with GH_ENABLED=true, else the ConfigMap
-  #  path. TOTAL_LOOKUP_FILE overrides for non-k8s / fixed-path deployments.
+  # Path of the per-service total file. TOTAL_LOOKUP_FILE sets another.
   totalLookupFile: '$=TenXEnv.get("TOTAL_LOOKUP_FILE", (TenXEnv.get("GH_ENABLED", "false") == "true" || TenXEnv.get("GH_ENABLED", "false") == "True" || TenXEnv.get("GH_ENABLED", "false") == "TRUE") ? TenXEnv.get("GH_DEST", TenXEnv.get("java.io.tmpdir", "/tmp") + "/tenx/github") + "/log10x/policy/totals.csv" : TenXEnv.get("java.io.tmpdir", "/tmp") + "/tenx/kubernetes/" + TenXEnv.get("K8S_NAMESPACE", "demo") + "/" + TenXEnv.get("K8S_CONFIGMAP", "log10x-action-intent") + "/totals.csv")'

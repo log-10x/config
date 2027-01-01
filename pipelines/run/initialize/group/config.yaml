@@ -21,8 +21,8 @@ group:
   # 'indicators' specifies a list of strings that, when matched at the start of a log line's text, designate it as a group head.
   # Unmatched lines default to false, indicating they are group children (continuation-by-default).
   indicators:
-    - '{'                 # Indicates a pretty-printed JSON/object log body (e.g., payment '{ resource: {...} }'); the opening brace heads the multi-line object so it groups as one event. Matches the log body only, grouping reads inputField, not the wrapped envelope.
-    - "\x1b[2m"           # Indicates a line that opens in ANSI dim, the way Rust tracing prints the timestamp of a coloured line (e.g., "<ESC>[2m2026-10-14T13:54:02.350758Z<ESC>[0m <ESC>[32m INFO<ESC>[0m ..."). The escape code is glued to the year, so the timestamp is not recognised and the line needs this indicator to head its own event.
+    - '{'                 # a JSON object printed over several lines
+    - "\x1b[2m"           # a line that starts with ANSI dim
     - '192.'              # Indicates a private IP address, common in web server logs (e.g., "192.168.1.1 - - [...]")
     - '10.'               # Indicates a private IP range, often in Kubernetes or internal network logs (e.g., "10.244.0.125 - - [...]")
     - '172.'              # Indicates a private IP range, typical in enterprise network logs (e.g., "172.16.0.1 - - [...]")
@@ -92,11 +92,9 @@ group:
     - 'KafkaServer:'      # Indicates a Kafka server log (e.g., "KafkaServer: Starting Kafka server")
     - 'Redis:'            # Indicates a Redis server log (e.g., "Redis: Server initialized")
 
-  # 'childLabels' lists labels that mark a line as a child of the event above it, even when the line
-  # has its own timestamp. A line's label is the word before its first colon and two spaces, at the
-  # start of the line or after a space, a colon or a closing bracket. PostgreSQL writes its log prefix
-  # and a label on each line of one error (e.g., "2026-10-15 09:12:01.311 UTC [4711] DETAIL:  Key (id)=(42)
-  # already exists."), so these lines join the ERROR line above them as one event.
+  # 'childLabels' lists labels that mark a line as part of the event above it, even when the line
+  # has its own timestamp. PostgreSQL writes one on each line of an error (e.g., "DETAIL:  Key (id)=(42)
+  # already exists."), and these lines join the ERROR line above them.
   childLabels:
     - 'DETAIL'            # PostgreSQL detail of the error or message above (e.g., "... [4711] DETAIL:  Key (id)=(42) already exists.")
     - 'HINT'              # PostgreSQL hint for the error above (e.g., "... [4711] HINT:  No function matches the given name and argument types.")
