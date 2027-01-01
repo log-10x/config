@@ -1,6 +1,5 @@
-## 1️⃣0️⃣❎ Reporter config
+# Reporter config
 
-This is the reporter configuration for the Reporter app.
+Settings for the Reporter, which shows which log patterns drive cost before they reach the log platform.
 
-To learn more see the [Reporter](https://doc.log10x.com/apps/reporter "Report on costly log/trace events _before_ they ship to output") app documentation
-
+[Documentation](https://doc.log10x.com/apps/reporter/)
