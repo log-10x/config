@@ -5,8 +5,7 @@
 # The 'java' configuration instructs the ANTLR scanner which symbol values (e.g. class/func names, code constants)
 # to extract from Java source files.  
 
-# IMPORTANT: while set to enabled by default, the dedicated java scanner utilizes 
-# takes precedence over this scanner unless disabled.
+# The dedicated Java scanner runs first. This scanner applies when that one is disabled.
 # To learn more see https://doc.log10x.com/compile/scanner/javaParser
 
 # Set the 10x pipeline to 'compile'

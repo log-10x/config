@@ -5,10 +5,9 @@
 # The 'python' configuration instructs the ANTLR scanner which symbol values (e.g. class/func names, code constants)
 # to extract from Python source files.  
 
-# NOTE: while set to enabled by default, the 'pythonAST' scanner which utilizes
-# the python run-time's built-in AST parser takes precedence over this scanner
-# unless a python run-time is not installed or the 'pythonAST' scanner is disabled.
-# To learn see https://doc.log10x.com/compile/scanner/pythonAST
+# The 'pythonAST' scanner runs first. This scanner applies when that one is disabled
+# or when no Python runtime is installed.
+# To learn more see https://doc.log10x.com/compile/scanner/pythonAST
 
 # Set the 10x pipeline to 'compile'
 tenx: compile
