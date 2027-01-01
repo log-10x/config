@@ -2,8 +2,8 @@
 
 # 🔟❎ 'run' Datadog Agent receiver configuration
 #
-# The Datadog Agent integration is a Fluent Bit file-relay (see doc.md for
-# the data flow). The 10x leg uses the Fluent Bit module's options below.
+# The Datadog Agent integration is a file relay through Fluent Bit, which uses
+# the Fluent Bit module's options below.
 #
 # Every endpoint setting below reads an environment variable first and falls
 # back to the shipped default, so a deployment can move a port, a host or a
