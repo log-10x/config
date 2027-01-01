@@ -68,9 +68,7 @@ symbol:
     - EMERG
     - FATAL
     - PANIC
-    # severity levels, lowercase (engine matching is case-sensitive).
-    #  'error' and 'emergency' are not reserved: an 'error' key often
-    #  carries the message itself, and 'emergency' appears as prose.
+    # severity levels, lowercase (matching is case-sensitive)
     - "trace"
     - "debug"
     - "info"
@@ -94,8 +92,7 @@ symbol:
     - "date"
     - "eventtime"
     - "tz"
-    # firewall log header keys: a FortiGate line opens with 'date=... time=...
-    #  devname=... devid=... logid=...' before its type and subtype
+    # firewall header keys
     - "devname"
     - "devid"
     - "logid"
@@ -171,17 +168,14 @@ symbol:
     - "method"
     - "stack"
     - "stacktrace"
-    # process / runtime context. 'host' and 'app' are not reserved:
-    #  'host' is message text in 'no such host', and 'app' is the Flask
-    #  logger name that tells one application's statements from another's.
+    # process and runtime context
     - "pid"
     - "tid"
     - "process"
     - "thread"
     - "hostname"
     - "application"
-    # package-qualifier prefixes (Go / Java loggers embed these in
-    # source-path tokens like `com.foo.bar.MyLogger`)
+    # package prefixes, as in 'com.foo.bar.MyLogger'
     - "com"
     - "org"
     - "io"

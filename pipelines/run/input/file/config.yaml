@@ -4,9 +4,8 @@
 
 # Configure file/glob event inputs. To learn more https://doc.log10x.com/run/input/file
 
-# NOTE: input files are read once and are not tailed. To continuously tail files
-# use 10x in conjunction with any of the supported file forwarders in:
-# https://doc.log10x.com/run/input/forwarder (e.g., Fluentd/Bit, Logstash, Filebeat)
+# Each file is read once, from start to end. To follow files as they grow, use a
+# forwarder input: https://doc.log10x.com/run/input/forwarder
 
 # Set the 10x pipeline to 'run'
 tenx: run

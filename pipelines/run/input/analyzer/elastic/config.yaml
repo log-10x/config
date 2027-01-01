@@ -24,7 +24,7 @@ elasticSearch:
 
     # 'host' and 'port' set the ElasticSearch API endpoint to connect to
     #  For hosted Elastic (e.g. my-project-ec5189.es.us-central1.gcp.elastic.cloud).
-    #  See https://cloud.elastic.co/deployments and https://i.stack.imgur.com/jXjLJ.png
+    #  See https://www.elastic.co/docs/solutions/elasticsearch-solution-project/search-connection-details
     host: null # (REQUIRED)
     port: "" # (not mandatory if the host already encapsulates it)
 

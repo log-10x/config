@@ -36,8 +36,8 @@ datadog:
 
     # 'metricType' sets how counters reach Datadog. 'distribution' posts distribution
     #  points, which Datadog merges across every node sending the same tag set, so the
-    #  fleet total is exact with no host tag. 'count' posts count series, which Datadog
-    #  keeps one per second per tag set, so nodes sharing a tag set overwrite each other.
+    #  fleet total is exact with no host tag. 'count' posts count series: use it with a
+    #  per-node tag such as 'hostTag'.
     #  To learn more see: https://docs.datadoghq.com/metrics/distributions/
     metricType: distribution
 

@@ -15,9 +15,9 @@ parallelEvent:
   # 'threadPoolSize' specifies the number of threads allocated to transform events into TenXObjects concurrently.
   #  If the value is -
   #  - = 0: transform events into TenXObjects synchronously using their input stream calling thread.
-  #  - < 1: interpreted as a percentage of the number of available cores (e.g., 0.5 = use up to 50% of available cores)
-  #  - = 1: allocate a single dedicated to transform events.
-  #  - > 1: interpreted as a fixed number of threads (e.g., 10 = 10 threads)
+  #  - < 1: a share of the available cores; 0.5 uses half.
+  #  - = 1: use one dedicated thread.
+  #  - > 1: a fixed number of threads.
   threadPoolSize: "0.5"
 
   # 'batchSize' specifies the maximum number of events to queue for concurrent processing before flushing.

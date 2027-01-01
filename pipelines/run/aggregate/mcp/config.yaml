@@ -2,11 +2,7 @@
 
 # 🔟❎ 'run' MCP app aggregator config
 
-# Forked from `pipelines/run/aggregate/dev/config.yaml`. Configures
-# the aggregator that backs `@apps/mcp` and `@apps/mcp-file`. Differs
-# from the dev aggregator only in the periodic `flushInterval`,
-# which keeps summaries flowing through the MCP wrapper continuously
-# (the dev aggregator flushes only at engine shutdown).
+# Aggregator for the MCP app. Publishes at each 'flushInterval'.
 #
 # To learn more see https://doc.log10x.com/run/aggregate/
 

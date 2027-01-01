@@ -124,11 +124,8 @@ aggregator:
 
     defaultValue: unknown
 
-  # Defines an aggregator for the events the receiver compacts, the ones
-  # outputEncodeFilter holds for among those outputDropFilter writes. Its series
-  # carry the reason compactFieldsWhole() gives, such as tooLong or unsafe, and
-  # an empty reason for events sent compact with their fields. Enabled only when
-  # compactFields lists fields to attach.
+  # Counts compact events, and events kept whole with the reason, such as
+  # tooLong or unsafe. Enabled when compactFields lists fields to attach.
   - name: compact_events
 
     enabled: '$=yield TenXEnv.get("compactFields") ? "true" : "false"'
